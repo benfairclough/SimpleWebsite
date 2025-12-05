@@ -1,81 +1,117 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Ben's Blog</title>
-  <style>
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      margin: 0;
-      padding: 0;
-      background-color: #f9f9f9;
-      color: #333;
-    }
-    header {
-      background-color: #2c3e50;
-      color: white;
-      padding: 1rem;
-      text-align: center;
-    }
-    .container {
-      max-width: 800px;
-      margin: 2rem auto;
-      padding: 0 1rem;
-    }
-    .post {
-      background: white;
-      padding: 1rem;
-      margin-bottom: 2rem;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-      border-radius: 5px;
-    }
-    .post h2 {
-      margin-top: 0;
-    }
-    .post .date {
-      font-size: 0.9rem;
-      color: #777;
-    }
-    footer {
-      background-color: #2c3e50;
-      color: white;
-      text-align: center;
-      padding: 1rem;
-      position: relative;
-      bottom: 0;
-      width: 100%;
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Welcome - Ironman Triathlon Blog — Demo</title>
+<style>
+  :root{--accent:#e63946;--dark:#0f1724;--muted:#6b7280}
+  body{font-family:Inter,system-ui,Arial;background:#f8fafc;color:var(--dark);margin:0;padding:0}
+  header{background:linear-gradient(90deg,#0b1220 0%,#07203a 100%);color:#fff;padding:28px 20px;display:flex;align-items:center;gap:18px}
+  .hero-svg{width:220px;height:60px}
+  h1{font-size:20px;margin:0}
+  .container{max-width:980px;margin:28px auto;padding:0 18px}
+  .compose, .posts{background:#fff;border-radius:10px;padding:16px;margin-bottom:18px;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+  label{display:block;font-weight:600;margin:8px 0 6px}
+  input[type=text], textarea{width:100%;padding:10px;border:1px solid #e6edf3;border-radius:6px}
+  button{background:var(--accent);color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}
+  .post{border-top:1px solid #f1f5f9;padding:12px 0}
+  .meta{color:var(--muted);font-size:13px}
+  .comments{margin-top:8px;padding-left:12px}
+  .comment{background:#f8fafc;padding:8px;border-radius:6px;margin-bottom:8px}
+  .small{font-size:13px;color:var(--muted)}
+  .row{display:flex;gap:12px;align-items:flex-start}
+  .thumb{width:84px;height:64px;border-radius:6px;flex:0 0 84px;overflow:hidden}
+  .content{flex:1}
+  footer{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Ben's Blog</h1>
-    <p>Thoughts, insights, and updates</p>
-  </header>
+<header>
+  <!-- Inline SVG hero (swim/bike/run collage) -->
+  <svg class="hero-svg" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ironman collage">
+    <rect width="300" height="80" fill="#071428"/>
+    <g transform="translate(8,8)" fill="#fff" font-family="sans-serif">
+      <text x="0" y="18" font-size="14" font-weight="700">IRONMAN</text>
+      <text x="0" y="36" font-size="10" fill="#9fb8c9">Triathlon Blog</text>
+    </g>
+  </svg>
+  <h1>Ironman Triathlon Blog</h1>
+</header>
 
-  <div class="container">
-    <div class="post">
-      <h2>Welcome to My Blog</h2>
-      <p class="date">26 September 2025</p>
-      <p>This is my first post! I'm excited to share ideas, projects, and stories with you.</p>
+<div class="container">
+  <section class="compose">
+    <h3>Create a new post</h3>
+    <label>Title</label>
+    <input id="postTitle" type="text" placeholder="e.g., Training for Kona" />
+    <label>Content</label>
+    <textarea id="postBody" rows="5" placeholder="Write your blog post..."></textarea>
+    <div style="margin-top:10px">
+      <button id="savePost">Publish Post</button>
     </div>
+  </section>
 
-    <div class="post">
-      <h2>React Tips for Beginners</h2>
-      <p class="date">25 September 2025</p>
-      <p>React is a powerful library for building user interfaces. Here's how to get started quickly...</p>
-    </div>
+  <section class="posts">
+    <h3>Latest posts</h3>
+    <div id="postsList"></div>
+  </section>
+</div>
 
-    <div class="post">
-      <h2>Image Gallery with HTML & CSS</h2>
-      <p class="date">24 September 2025</p>
-      <p>Want to showcase your photos? Here's a simple way to build a responsive gallery using pure HTML and CSS.</p>
-    </div>
-  </div>
+<footer>Demo site — posts and comments stored locally in your browser.</footer>
 
-  <footer>
-    &copy; 2025 Ben's Blog. All rights reserved.
-  </footer>
+<script>
+/* Simple blog + comments using localStorage */
+const STORAGE_KEY = 'ironman_demo_posts_v1';
+function loadPosts(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]') }catch(e){return[]} }
+function savePosts(posts){ localStorage.setItem(STORAGE_KEY, JSON.stringify(posts)) }
+
+function render(){
+  const list = document.getElementById('postsList'); list.innerHTML='';
+  const posts = loadPosts().sort((a,b)=>b.created-a.created);
+  if(!posts.length) list.innerHTML='<p class="small">No posts yet — create one above.</p>';
+  posts.forEach((p,idx)=>{
+    const div = document.createElement('div'); div.className='post';
+    div.innerHTML = `
+      <div class="row">
+        <div class="thumb">${thumbnailSVG()}</div>
+        <div class="content">
+          <strong>${escapeHtml(p.title)}</strong>
+          <div class="meta">${new Date(p.created).toLocaleString()}</div>
+          <p>${escapeHtml(p.body)}</p>
+          <div class="small">Comments (${p.comments.length})</div>
+          <div class="comments">${p.comments.map(c=>`<div class="comment"><strong>${escapeHtml(c.name)}</strong><div class="small">${escapeHtml(c.text)}</div></div>`).join('')}</div>
+          <div style="margin-top:8px">
+            <input placeholder="Your name" class="cname" style="width:30%;padding:6px;margin-right:6px"/>
+            <input placeholder="Comment" class="ctext" style="width:50%;padding:6px;margin-right:6px"/>
+            <button class="cbtn">Post</button>
+          </div>
+        </div>
+      </div>`;
+    list.appendChild(div);
+    div.querySelector('.cbtn').onclick = ()=>{
+      const name = div.querySelector('.cname').value.trim()||'Anonymous';
+      const text = div.querySelector('.ctext').value.trim();
+      if(!text) return alert('Comment cannot be empty');
+      posts[idx].comments.push({name,text,when:Date.now()});
+      savePosts(posts); render();
+    };
+  });
+}
+
+document.getElementById('savePost').onclick = ()=>{
+  const title = document.getElementById('postTitle').value.trim();
+  const body = document.getElementById('postBody').value.trim();
+  if(!title||!body) return alert('Title and content required');
+  const posts = loadPosts();
+  posts.push({title,body,created:Date.now(),comments:[]});
+  savePosts(posts);
+  document.getElementById('postTitle').value=''; document.getElementById('postBody').value='';
+  render();
+};
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]) }
+function thumbnailSVG(){ return `<svg width="84" height="64" viewBox="0 0 84 64" xmlns="http://www.w3.org/2000/svg"><rect width="84" height="64" rx="6" fill="#e9f5f8"/><circle cx="22" cy="32" r="10" fill="#e63946"/><rect x="40" y="18" width="36" height="28" rx="4" fill="#2b6f9e"/></svg>` }
+render();
+</script>
 </body>
 </html>
